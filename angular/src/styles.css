@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Fraunces', 'Iowan Old Style', Palatino, Georgia, serif;
+  --font-sans: 'Outfit', 'Avenir Next', 'Segoe UI', sans-serif;
+  --color-paper: #f3eee6;
+  --color-ink: #1c1712;
+  --color-clay: #8e3419;
+  --color-clay-soft: #f6e4d8;
+  --color-sand: #e7dccb;
+  --color-mist: #5c534a;
+  --color-card: #fffdf9;
+  --color-line: #ddd2c3;
+  --color-ok: #1d6b45;
+  --color-danger: #9f1239;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(1100px 480px at -10% -20%, #f8e4d4 0%, transparent 60%),
+    radial-gradient(900px 420px at 110% -10%, #e5f0e4 0%, transparent 55%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #f0c7b2;
+}
+
+app-root,
+app-shell,
+app-header,
+app-footer,
+app-catalog,
+app-product,
+app-checkout,
+app-confirmation,
+app-filters,
+app-product-card,
+app-cart-drawer,
+app-product-image,
+app-rating,
+app-price,
+app-quantity {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

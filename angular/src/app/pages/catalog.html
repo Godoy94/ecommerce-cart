@@ -1,0 +1,76 @@
+<main id="conteudo" tabindex="-1" [class]="containerClass + ' py-8 outline-none sm:py-12'">
+  <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <div class="max-w-2xl">
+      <p [class]="eyebrowClass">Coleção</p>
+      <h1 [class]="'mt-2 ' + pageTitleClass">O mercado</h1>
+      <p class="mt-4 max-w-xl text-sm leading-6 text-mist sm:text-base">
+        Beleza, casa, despensa e eletrônicos de um catálogo público. Os preços estão em reais, convertidos para esta vitrine (US$ × 5,40).
+      </p>
+    </div>
+    <label class="block w-full text-sm sm:w-56" for="ordem">
+      <span class="mb-1 block text-mist">Ordenar</span>
+      <select id="ordem" [class]="inputClass(false)" [value]="sort()" (change)="onSort($event)">
+        <option value="destaque">Destaques</option>
+        <option value="menor-preco">Menor preço</option>
+        <option value="maior-preco">Maior preço</option>
+        <option value="nome">Nome</option>
+      </select>
+    </label>
+  </div>
+
+  @if (source() === 'fallback') {
+    <p class="mt-6 rounded-2xl border border-line bg-clay-soft px-4 py-3 text-sm" role="status">
+      A API pública não respondeu. Você está vendo o catálogo reservado neste projeto.
+    </p>
+  }
+
+  <div class="mt-8 grid items-start gap-6 lg:grid-cols-[17rem_1fr]">
+    <aside class="lg:sticky lg:top-28">
+      <app-filters
+        [categories]="categories()"
+        [category]="category()"
+        [min]="minRaw()"
+        [max]="maxRaw()"
+        [bounds]="bounds()"
+        (categoryChange)="update({ categoria: $event })"
+        (minChange)="update({ min: $event })"
+        (maxChange)="update({ max: $event })"
+        (cleared)="update({ categoria: '', min: '', max: '' })"
+      />
+    </aside>
+    <section aria-labelledby="resultado-titulo">
+      <div class="mb-4 flex items-baseline justify-between gap-3">
+        <h2 id="resultado-titulo" class="sr-only">Produtos</h2>
+        <p class="text-sm text-mist" aria-live="polite">
+          {{ source() === 'loading' ? 'Carregando produtos…' : countLabel(visible().length) }}
+        </p>
+      </div>
+      @if (source() === 'loading') {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+          @for (item of skeletons; track item) {
+            <div class="overflow-hidden rounded-3xl border border-line bg-card">
+              <div class="aspect-square animate-pulse bg-sand"></div>
+              <div class="space-y-2 p-4">
+                <div class="h-3 w-20 rounded-full bg-sand"></div>
+                <div class="h-5 w-3/4 rounded-full bg-sand"></div>
+                <div class="h-4 w-1/2 rounded-full bg-sand"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (visible().length === 0) {
+        <div class="rounded-3xl border border-dashed border-line px-6 py-16 text-center">
+          <p class="font-display text-3xl">Nenhum produto</p>
+          <p class="mt-2 text-sm text-mist">Tente outro termo, categoria ou faixa de preço.</p>
+          <button type="button" class="mt-4 text-sm font-medium underline" (click)="clearAll()">Limpar busca e filtros</button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (product of visible(); track product.id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      }
+    </section>
+  </div>
+</main>

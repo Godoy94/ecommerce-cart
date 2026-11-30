@@ -1,0 +1,65 @@
+<header class="sticky top-0 z-30 border-b border-line/80 bg-paper/90 backdrop-blur">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-3">
+      <a routerLink="/" class="flex min-w-0 items-center gap-2.5">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-clay text-white">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+            <path fill="currentColor" d="M12 2.4 19 14h-4.2v7.6H9.2V14H5L12 2.4Z" />
+          </svg>
+        </span>
+        <span class="min-w-0">
+          <span class="block font-display text-2xl leading-none tracking-tight">Norte</span>
+          <span class="text-[0.68rem] font-semibold tracking-[0.18em] text-mist uppercase">Mercado</span>
+        </span>
+      </a>
+      <form role="search" class="relative mx-auto hidden min-w-0 max-w-xl flex-1 md:block" (submit)="$event.preventDefault()">
+        <label for="busca" class="sr-only">Buscar produtos</label>
+        <input
+          id="busca"
+          type="search"
+          name="q"
+          [value]="term()"
+          placeholder="Buscar por nome, marca ou categoria"
+          [class]="inputClass(false) + ' pr-16'"
+          (input)="onSearch($event)"
+        />
+        @if (term()) {
+          <button type="button" class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-medium text-mist" (click)="clearSearch()">
+            Limpar
+          </button>
+        }
+      </form>
+      <button
+        type="button"
+        class="ml-auto inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-2 text-sm font-medium"
+        [attr.aria-expanded]="cart.open()"
+        aria-controls="carrinho"
+        [attr.aria-label]="'Abrir carrinho, ' + itemLabel()"
+        (click)="cart.open.set(true)"
+      >
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6.5 8h11l-.8 12H7.3L6.5 8Z" />
+          <path d="M9 8V6.8A3 3 0 0 1 12 3.8 3 3 0 0 1 15 6.8V8" />
+        </svg>
+        <span class="hidden sm:inline" aria-hidden="true">Carrinho</span>
+        @if (cart.count() > 0) {
+          <span class="grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-xs text-white tabular-nums" aria-hidden="true">
+            {{ cart.count() > 99 ? '99+' : cart.count() }}
+          </span>
+        }
+      </button>
+    </div>
+    <form role="search" class="relative md:hidden" (submit)="$event.preventDefault()">
+      <label for="busca-mobile" class="sr-only">Buscar produtos</label>
+      <input
+        id="busca-mobile"
+        type="search"
+        name="q"
+        [value]="term()"
+        placeholder="Buscar por nome, marca ou categoria"
+        [class]="inputClass(false)"
+        (input)="onSearch($event)"
+      />
+    </form>
+  </div>
+</header>

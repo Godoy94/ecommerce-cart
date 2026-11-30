@@ -1,0 +1,26 @@
+<div class="flex min-h-screen flex-col">
+  <a
+    href="#conteudo"
+    class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+  >
+    Ir para o conteúdo
+  </a>
+  <div class="bg-ink text-paper">
+    <p class="px-4 py-2 text-center text-xs tracking-wide sm:text-sm">
+      Vitrine de demonstração · pagamento simulado, sem cobrança
+    </p>
+  </div>
+  <app-header />
+  <div class="flex-1">
+    <router-outlet />
+  </div>
+  <app-footer />
+  <app-cart-drawer />
+  @if (cart.notice()) {
+    <div class="pointer-events-none fixed inset-x-0 top-20 z-40 flex justify-center px-4">
+      <p role="status" class="max-w-md rounded-full bg-ink px-4 py-2 text-center text-sm text-paper shadow-lg">
+        {{ cart.notice() }}
+      </p>
+    </div>
+  }
+</div>

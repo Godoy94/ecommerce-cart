@@ -1,0 +1,157 @@
+@if (cart.items().length === 0) {
+  <main id="conteudo" tabindex="-1" [class]="containerClass + ' py-16 outline-none'">
+    <p [class]="eyebrowClass">Checkout</p>
+    <h1 [class]="'mt-2 ' + pageTitleClass">Seu carrinho está vazio</h1>
+    <p class="mt-4 max-w-lg text-sm leading-6 text-mist">
+      Adicione um produto antes de simular o pedido. Nada é cobrado neste fluxo.
+    </p>
+    <a routerLink="/" [class]="primaryClass + ' mt-6'">Ir ao mercado</a>
+  </main>
+} @else {
+  <main id="conteudo" tabindex="-1" [class]="containerClass + ' py-8 outline-none sm:py-12'">
+    <p [class]="eyebrowClass">Checkout simulado</p>
+    <h1 [class]="'mt-2 ' + pageTitleClass">Entrega e pagamento</h1>
+    <p class="mt-4 max-w-2xl text-sm leading-6 text-mist">
+      Preencha como em uma compra real. O pedido fica só neste navegador e nenhum valor é cobrado.
+    </p>
+    @if (submitted() && form.invalid) {
+      <p class="mt-4 rounded-2xl border border-danger/30 bg-white px-4 py-3 text-sm text-danger" role="alert">
+        Revise os campos destacados antes de continuar.
+      </p>
+    }
+    <form novalidate [formGroup]="form" class="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]" (ngSubmit)="submit()">
+      <div class="space-y-8">
+        <fieldset class="space-y-4">
+          <legend class="font-display text-2xl">Seus dados</legend>
+          <div>
+            <label for="checkout-name" class="mb-1.5 block text-sm font-medium">Nome</label>
+            <input id="checkout-name" type="text" autocomplete="name" formControlName="name" [class]="inputClass(!!errors('name'))" [attr.aria-invalid]="errors('name') ? true : null" [attr.aria-describedby]="errors('name') ? 'checkout-name-erro' : null" />
+            @if (errors('name'); as message) {
+              <p id="checkout-name-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+            }
+          </div>
+          <div>
+            <label for="checkout-email" class="mb-1.5 block text-sm font-medium">E-mail</label>
+            <input id="checkout-email" type="email" autocomplete="email" formControlName="email" [class]="inputClass(!!errors('email'))" [attr.aria-invalid]="errors('email') ? true : null" [attr.aria-describedby]="errors('email') ? 'checkout-email-erro' : null" />
+            @if (errors('email'); as message) {
+              <p id="checkout-email-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+            }
+          </div>
+          <div>
+            <label for="checkout-cpf" class="mb-1.5 block text-sm font-medium">CPF</label>
+            <input id="checkout-cpf" type="text" inputmode="numeric" autocomplete="off" formControlName="cpf" [class]="inputClass(!!errors('cpf'))" [attr.aria-invalid]="errors('cpf') ? true : null" [attr.aria-describedby]="errors('cpf') ? 'checkout-cpf-erro' : null" (input)="onCpf($event)" />
+            @if (errors('cpf'); as message) {
+              <p id="checkout-cpf-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-4">
+          <legend class="font-display text-2xl">Endereço</legend>
+          <div>
+            <label for="checkout-cep" class="mb-1.5 block text-sm font-medium">CEP</label>
+            <input id="checkout-cep" type="text" inputmode="numeric" autocomplete="postal-code" formControlName="cep" [class]="inputClass(!!errors('cep'))" [attr.aria-invalid]="errors('cep') ? true : null" [attr.aria-describedby]="cepMessage() || errors('cep') ? 'checkout-cep-dica checkout-cep-erro' : null" (input)="onCep($event)" />
+            @if (cepMessage()) {
+              <p id="checkout-cep-dica" class="mt-1 text-xs text-mist">{{ cepMessage() }}</p>
+            }
+            @if (errors('cep'); as message) {
+              <p id="checkout-cep-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+            }
+          </div>
+          <div class="grid gap-4 sm:grid-cols-[1fr_8rem]">
+            <div>
+              <label for="checkout-street" class="mb-1.5 block text-sm font-medium">Logradouro</label>
+              <input id="checkout-street" type="text" autocomplete="address-line1" formControlName="street" [class]="inputClass(!!errors('street'))" [attr.aria-invalid]="errors('street') ? true : null" />
+              @if (errors('street'); as message) {
+                <p id="checkout-street-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+              }
+            </div>
+            <div>
+              <label for="checkout-number" class="mb-1.5 block text-sm font-medium">Número</label>
+              <input id="checkout-number" type="text" formControlName="number" [class]="inputClass(!!errors('number'))" [attr.aria-invalid]="errors('number') ? true : null" />
+              @if (errors('number'); as message) {
+                <p id="checkout-number-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+              }
+            </div>
+          </div>
+          <div>
+            <label for="checkout-complement" class="mb-1.5 block text-sm font-medium">Complemento</label>
+            <input id="checkout-complement" type="text" autocomplete="address-line2" formControlName="complement" [class]="inputClass(false)" aria-describedby="checkout-complement-dica" />
+            <p id="checkout-complement-dica" class="mt-1 text-xs text-mist">Opcional</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="checkout-neighborhood" class="mb-1.5 block text-sm font-medium">Bairro</label>
+              <input id="checkout-neighborhood" type="text" formControlName="neighborhood" [class]="inputClass(!!errors('neighborhood'))" [attr.aria-invalid]="errors('neighborhood') ? true : null" />
+              @if (errors('neighborhood'); as message) {
+                <p class="mt-1 text-sm text-danger">{{ message }}</p>
+              }
+            </div>
+            <div>
+              <label for="checkout-city" class="mb-1.5 block text-sm font-medium">Cidade</label>
+              <input id="checkout-city" type="text" autocomplete="address-level2" formControlName="city" [class]="inputClass(!!errors('city'))" [attr.aria-invalid]="errors('city') ? true : null" />
+              @if (errors('city'); as message) {
+                <p class="mt-1 text-sm text-danger">{{ message }}</p>
+              }
+            </div>
+          </div>
+          <div>
+            <label for="checkout-state" class="mb-1.5 block text-sm font-medium">UF</label>
+            <select id="checkout-state" autocomplete="address-level1" formControlName="state" [class]="inputClass(!!errors('state'))" [attr.aria-invalid]="errors('state') ? true : null">
+              <option value="">Selecione</option>
+              @for (state of states; track state[0]) {
+                <option [value]="state[0]">{{ state[0] }} — {{ state[1] }}</option>
+              }
+            </select>
+            @if (errors('state'); as message) {
+              <p id="checkout-state-erro" class="mt-1 text-sm text-danger">{{ message }}</p>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="font-display text-2xl">Pagamento</legend>
+          <p class="mt-2 text-sm text-mist">Escolha um método ilustrativo. Não pedimos número de cartão.</p>
+          <div class="mt-4 grid gap-2">
+            @for (method of methods; track method.id) {
+              <label class="flex cursor-pointer gap-3 rounded-2xl border border-line bg-card px-3 py-3 has-[:checked]:border-clay has-[:checked]:bg-clay-soft">
+                <input type="radio" formControlName="payment" [value]="method.id" class="mt-1 accent-clay" />
+                <span>
+                  <span class="block text-sm font-medium">{{ method.label }}</span>
+                  <span class="block text-xs text-mist">{{ method.hint }}</span>
+                </span>
+              </label>
+            }
+          </div>
+          @if (errors('payment'); as message) {
+            <p class="mt-2 text-sm text-danger" role="alert">{{ message }}</p>
+          }
+        </fieldset>
+        <button type="submit" [class]="primaryClass">Confirmar pedido</button>
+      </div>
+      <aside class="rounded-3xl border border-line bg-card p-5 lg:sticky lg:top-28">
+        <h2 class="font-display text-2xl">Resumo</h2>
+        <ul class="mt-4 space-y-3">
+          @for (item of cart.items(); track item.productId) {
+            <li class="flex justify-between gap-3 text-sm">
+              <span class="min-w-0">
+                <span class="line-clamp-2">{{ item.title }}</span>
+                <span class="text-mist"> × {{ item.quantity }}</span>
+              </span>
+              <span class="shrink-0 tabular-nums">{{ format(item.price * item.quantity) }}</span>
+            </li>
+          }
+        </ul>
+        <p class="mt-4 flex justify-between border-t border-line pt-4 text-sm text-mist">
+          <span>Frete</span>
+          <span>Grátis</span>
+        </p>
+        <p class="mt-2 flex items-baseline justify-between">
+          <span>Total</span>
+          <span class="font-display text-3xl tabular-nums">{{ format(cart.subtotal()) }}</span>
+        </p>
+        <a routerLink="/" [class]="textLinkClass + ' mt-4 inline-block text-sm'">Continuar comprando</a>
+      </aside>
+    </form>
+  </main>
+}
