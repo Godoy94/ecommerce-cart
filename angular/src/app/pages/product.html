@@ -1,0 +1,68 @@
+@if (!product() && source() === 'loading') {
+  <main id="conteudo" tabindex="-1" [class]="containerClass + ' py-16 outline-none'">
+    <p role="status">Carregando produto…</p>
+  </main>
+} @else if (!product()) {
+  <main id="conteudo" tabindex="-1" [class]="containerClass + ' py-16 outline-none'">
+    <p [class]="eyebrowClass">Catálogo</p>
+    <h1 [class]="'mt-2 ' + pageTitleClass">Produto não encontrado</h1>
+    <a routerLink="/" [class]="textLinkClass + ' mt-6 inline-block'">Voltar ao mercado</a>
+  </main>
+} @else {
+  <main id="conteudo" tabindex="-1" [class]="containerClass + ' py-8 outline-none sm:py-12'">
+    <nav aria-label="Trilha" class="mb-6 text-sm text-mist">
+      <a routerLink="/" [class]="textLinkClass">Início</a>
+      <span aria-hidden="true"> / </span>
+      <a [routerLink]="['/']" [queryParams]="{ categoria: product()!.category }" [class]="textLinkClass">
+        {{ label(product()!.category) }}
+      </a>
+    </nav>
+    <div class="grid items-start gap-8 lg:grid-cols-2">
+      <div>
+        <div class="overflow-hidden rounded-3xl border border-line bg-sand">
+          <app-product-image [src]="selected()" [alt]="product()!.title" [eager]="true" className="aspect-square w-full object-contain p-6" />
+        </div>
+        @if (photos().length > 1) {
+          <div class="mt-3 flex gap-2 overflow-x-auto" role="group" aria-label="Fotos do produto">
+            @for (image of photos(); track image; let index = $index) {
+              <button
+                type="button"
+                [class]="index === photo() ? 'h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-clay bg-sand' : 'h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-sand'"
+                [attr.aria-label]="'Foto ' + (index + 1) + ' de ' + photos().length"
+                [attr.aria-pressed]="index === photo()"
+                (click)="photo.set(index)"
+              >
+                <app-product-image [src]="image" alt="" className="h-full w-full object-contain p-1" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div>
+        <p [class]="eyebrowClass">
+          {{ label(product()!.category) }}@if (product()!.brand) { · {{ product()!.brand }} }
+        </p>
+        <h1 [class]="'mt-2 ' + pageTitleClass">{{ product()!.title }}</h1>
+        <div class="mt-4">
+          <app-rating [value]="product()!.rating" />
+        </div>
+        <div class="mt-4 text-lg">
+          <app-price [price]="product()!.price" [compareAt]="product()!.compareAt" [discount]="product()!.discountPercentage" />
+        </div>
+        <p class="mt-2 text-sm text-mist">{{ stockLabel() }}</p>
+        <p class="mt-6 max-w-prose text-sm leading-7 text-ink/90 sm:text-base">{{ product()!.description }}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <app-quantity
+            [value]="quantity()"
+            [max]="product()!.stock > 0 ? product()!.stock : 1"
+            [label]="product()!.title"
+            (changed)="changeQuantity($event)"
+          />
+          <button type="button" [class]="primaryClass" [disabled]="product()!.stock < 1" (click)="cart.add(product()!, quantity())">
+            {{ product()!.stock < 1 ? 'Esgotado' : 'Adicionar ao carrinho' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+}

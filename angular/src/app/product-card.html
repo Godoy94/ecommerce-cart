@@ -1,0 +1,25 @@
+<article class="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-ink/30">
+  <a [routerLink]="['/produto', product().id]" class="flex flex-1 flex-col">
+    <div class="relative aspect-square bg-sand">
+      <app-product-image [src]="product().thumbnail" alt="" className="h-full w-full object-contain p-4" />
+      @if (product().discountPercentage > 0) {
+        <span class="absolute top-3 left-3 rounded-full bg-ink px-2 py-1 text-xs font-medium text-paper">
+          −{{ product().discountPercentage }}%
+        </span>
+      }
+    </div>
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-mist uppercase">
+        {{ label(product().category) }}@if (product().brand) { · {{ product().brand }} }
+      </p>
+      <h2 class="line-clamp-2 font-display text-xl leading-tight">{{ product().title }}</h2>
+      <app-rating [value]="product().rating" />
+      <app-price [price]="product().price" [compareAt]="product().compareAt" [discount]="0" />
+    </div>
+  </a>
+  <div class="px-4 pb-4">
+    <button type="button" [class]="primaryClass + ' w-full'" [disabled]="product().stock < 1" (click)="cart.add(product(), 1)">
+      {{ product().stock < 1 ? 'Esgotado' : 'Adicionar' }}
+    </button>
+  </div>
+</article>

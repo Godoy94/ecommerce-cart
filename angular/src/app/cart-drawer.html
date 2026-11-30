@@ -1,0 +1,57 @@
+@if (cart.open()) {
+  <div class="fixed inset-0 z-50">
+    <button type="button" class="absolute inset-0 bg-ink/40" aria-label="Fechar carrinho" (click)="cart.close()"></button>
+    <div
+      id="carrinho"
+      #panel
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-title"
+      tabindex="-1"
+      class="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-card shadow-2xl outline-none"
+    >
+      <div class="flex items-center justify-between border-b border-line px-5 py-4">
+        <h2 id="cart-title" class="font-display text-2xl">Carrinho</h2>
+        <button type="button" [class]="secondaryClass" (click)="cart.close()">Fechar</button>
+      </div>
+      @if (cart.items().length === 0) {
+        <div class="flex flex-1 flex-col items-start justify-center px-5">
+          <p class="font-display text-3xl">Seu carrinho está vazio.</p>
+          <p class="mt-2 text-sm text-mist">Escolha uma peça no mercado para continuar.</p>
+          <button type="button" [class]="primaryClass + ' mt-6'" (click)="cart.close()">Continuar comprando</button>
+        </div>
+      } @else {
+        <ul class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          @for (item of cart.items(); track item.productId) {
+            <li class="flex gap-3 border-b border-line pb-4">
+              <app-product-image [src]="item.thumbnail" alt="" className="h-20 w-20 shrink-0 rounded-2xl bg-sand object-contain p-2" />
+              <div class="min-w-0 flex-1">
+                <p class="line-clamp-2 text-sm font-medium">{{ item.title }}</p>
+                <p class="mt-1 text-sm text-mist tabular-nums">{{ format(item.price) }}</p>
+                <div class="mt-2 flex items-center justify-between gap-2">
+                  <app-quantity
+                    [value]="item.quantity"
+                    [max]="item.stock"
+                    [label]="item.title"
+                    (changed)="cart.setQuantity(item.productId, $event)"
+                  />
+                  <button type="button" class="text-sm text-danger underline-offset-4 hover:underline" (click)="cart.remove(item.productId)">
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+        <div class="border-t border-line px-5 py-4">
+          <p class="flex items-baseline justify-between">
+            <span class="text-sm text-mist">Subtotal</span>
+            <span class="font-display text-2xl tabular-nums">{{ format(cart.subtotal()) }}</span>
+          </p>
+          <p class="mt-1 text-xs text-mist">Frete grátis nesta simulação. O pagamento não será cobrado.</p>
+          <a routerLink="/checkout" [class]="primaryClass + ' mt-4 w-full'" (click)="cart.close()">Finalizar compra</a>
+        </div>
+      }
+    </div>
+  </div>
+}
