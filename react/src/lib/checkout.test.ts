@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isValidCep, isValidCpf, maskCep, maskCpf } from './cpf';
 import { lookupCep } from './cep';
-import { emptyCheckout, validateCheckout } from './checkout';
+import { emptyCheckout, paymentLabel, validateCheckout } from './checkout';
 import type { CheckoutInput } from '../types';
 
 const valid: CheckoutInput = {
@@ -95,5 +95,20 @@ describe('validação do checkout', () => {
     await expect(lookupCep('123', (async () => ({ ok: true })) as unknown as typeof fetch)).rejects.toThrow(
       'CEP inválido.',
     );
+  });
+
+  it('explica falha de rede e reconhece o pagamento', async () => {
+    await expect(lookupCep('01310100', (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch)).rejects.toThrow('Não foi possível consultar o CEP.');
+    await expect(
+      lookupCep('01310100', (async () => ({ ok: false })) as unknown as typeof fetch),
+    ).rejects.toThrow('Não foi possível consultar o CEP.');
+    const abort = new DOMException('abortado', 'AbortError');
+    await expect(lookupCep('01310100', (async () => {
+      throw abort;
+    }) as unknown as typeof fetch)).rejects.toBe(abort);
+    expect(paymentLabel('pix')).toBe('Pix');
+    expect(paymentLabel('dinheiro')).toBe('dinheiro');
   });
 });

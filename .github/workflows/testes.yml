@@ -1,0 +1,37 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    name: ${{ matrix.pasta }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pasta: [angular, react, vue]
+    defaults:
+      run:
+        working-directory: ${{ matrix.pasta }}
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.pasta }}/package-lock.json
+
+      - name: Instalar
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Testes
+        run: npm test
